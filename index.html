@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Wreck a Software Project (In 10 Easy Steps)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=DM+Mono:wght@400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #141414;
+    --accent1: #ff4d00;
+    --accent2: #ffd600;
+    --accent3: #00e5ff;
+    --accent4: #b8ff57;
+    --text: #f0ece0;
+    --muted: #888;
+    --border: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 18px; height: 18px;
+    background: var(--accent1);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+  }
+
+  /* Slide container */
+  .deck {
+    width: 100vw; height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 60px;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+    z-index: 2;
+  }
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--accent1);
+    transition: width 0.5s ease;
+    z-index: 100;
+  }
+
+  /* Slide counter */
+  .slide-counter {
+    position: fixed;
+    bottom: 24px; right: 32px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    z-index: 100;
+    letter-spacing: 0.1em;
+  }
+
+  /* Nav buttons */
+  .nav {
+    position: fixed;
+    bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 12px;
+    z-index: 100;
+  }
+  .nav button {
+    background: var(--border);
+    border: 1px solid #333;
+    color: var(--text);
+    padding: 10px 28px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    cursor: none;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .nav button:hover {
+    background: var(--accent1);
+    border-color: var(--accent1);
+    color: #000;
+  }
+
+  /* ======= SLIDE 1: TITLE ======= */
+  .slide-1 {
+    background: var(--bg);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide-1::after {
+    content: 'BUG';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 30vw;
+    color: #ff4d0008;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    animation: floatbig 8s ease-in-out infinite;
+  }
+  @keyframes floatbig {
+    0%,100% { transform: translate(-50%,-50%) rotate(-3deg); }
+    50% { transform: translate(-50%,-53%) rotate(3deg); }
+  }
+  .slide-1 .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent1);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    border: 1px solid var(--accent1);
+    padding: 4px 14px;
+    display: inline-block;
+    animation: blink 2s step-end infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  .slide-1 h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .slide-1 h1 span { color: var(--accent1); }
+  .slide-1 .sub {
+    font-size: 1rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    max-width: 480px;
+    line-height: 1.6;
+  }
+  .slide-1 .sub em { color: var(--accent2); font-style: normal; }
+
+  /* ======= GENERIC SLIDE LAYOUT ======= */
+  .slide-inner {
+    width: 100%;
+    max-width: 1100px;
+    position: relative;
+  }
+
+  .slide-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 7rem;
+    color: #ffffff06;
+    position: absolute;
+    top: -30px; right: -10px;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .category-pill {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+    font-weight: 500;
+  }
+  .pill-orange { background: #ff4d0020; color: var(--accent1); border: 1px solid var(--accent1); }
+  .pill-yellow { background: #ffd60020; color: var(--accent2); border: 1px solid var(--accent2); }
+  .pill-blue   { background: #00e5ff20; color: var(--accent3); border: 1px solid var(--accent3); }
+  .pill-green  { background: #b8ff5720; color: var(--accent4); border: 1px solid var(--accent4); }
+  .pill-red    { background: #ff006620; color: #ff0066; border: 1px solid #ff0066; }
+
+  .slide-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+  .slide-emoji {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .quote-box {
+    background: #1a1a1a;
+    border-left: 3px solid var(--accent2);
+    padding: 14px 20px;
+    margin: 18px 0;
+    font-family: 'Permanent Marker', cursive;
+    font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+    color: var(--accent2);
+    line-height: 1.5;
+    position: relative;
+  }
+  .quote-box .attribution {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-style: normal;
+  }
+
+  .blunders-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .blunder-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .blunder-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    height: 2px; width: 100%;
+    background: var(--accent1);
+  }
+  .blunder-card .blunder-icon { font-size: 1.6rem; margin-bottom: 8px; display: block; }
+  .blunder-card h3 {
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+    color: var(--accent1);
+  }
+  .blunder-card p {
+    font-size: 0.78rem;
+    color: #aaa;
+    line-height: 1.5;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* two-col layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 16px;
+    align-items: start;
+  }
+
+  .list-items { list-style: none; margin-top: 10px; }
+  .list-items li {
+    font-size: 0.82rem;
+    color: #bbb;
+    font-family: 'DM Mono', monospace;
+    padding: 7px 0;
+    border-bottom: 1px solid #1e1e1e;
+    display: flex; gap: 10px; align-items: flex-start;
+    line-height: 1.4;
+  }
+  .list-items li .li-icon { flex-shrink: 0; }
+
+  .highlight-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.8rem);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .tag-row {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+  }
+  .tag-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: #1e1e1e;
+    border: 1px solid #333;
+    padding: 4px 10px;
+    color: #ccc;
+    letter-spacing: 0.05em;
+  }
+  .tag-item.bad { border-color: var(--accent1); color: var(--accent1); background: #ff4d0010; }
+
+  /* ======= SLIDE-SPECIFIC ACCENT COLORS ======= */
+  .slide-2 .blunder-card::before { background: var(--accent1); }
+  .slide-3 .blunder-card::before { background: var(--accent3); }
+  .slide-4 .blunder-card::before { background: var(--accent2); }
+  .slide-5 .blunder-card::before { background: var(--accent4); }
+  .slide-6 .blunder-card::before { background: #ff0066; }
+  .slide-7 .blunder-card::before { background: var(--accent2); }
+  .slide-8 .blunder-card::before { background: var(--accent3); }
+  .slide-9 .blunder-card::before { background: var(--accent4); }
+
+  /* OUTRO */
+  .slide-10 {
+    text-align: center;
+  }
+  .slide-10 .big-emoji {
+    font-size: 5rem;
+    margin-bottom: 20px;
+    animation: spin 4s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin {
+    100% { transform: rotate(360deg); }
+  }
+  .slide-10 h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .slide-10 h2 span { color: var(--accent1); }
+  .slide-10 .closing-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--muted);
+    max-width: 540px;
+    margin: 0 auto 24px;
+    line-height: 1.7;
+  }
+  .survival-pills {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .survival-pill {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    color: var(--accent4);
+    letter-spacing: 0.08em;
+  }
+
+  /* decorative grid lines */
+  .gridlines {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* keyboard hint */
+  .kbd-hint {
+    position: fixed;
+    top: 20px; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #444;
+    letter-spacing: 0.15em;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="gridlines"></div>
+<div class="progress-bar" id="progress"></div>
+<div class="slide-counter" id="counter">01 / 10</div>
+<div class="kbd-hint">← → ARROW KEYS OR CLICK TO NAVIGATE</div>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: TITLE -->
+  <div class="slide slide-1 active" data-slide="1">
+    <div style="position:relative; z-index:3; text-align:center;">
+      <div class="tag">⚠ Classified: BE Project Horror Files ⚠</div>
+      <h1>How to <span>Wreck</span> a<br>Software Project</h1>
+      <p class="sub">A <em>field-tested</em> guide to every blunder, blooper, and bewildering decision that turns a promising project into a smoking crater. <em>Designed by Prof. Rahul M. Samant | HOD-IT, NBNSTIC. </em></p>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: TOPIC & SCOPE -->
+  <div class="slide slide-2" data-slide="2">
+    <div class="slide-inner">
+      <div class="slide-number">02</div>
+      <span class="category-pill pill-orange">Blunder #1</span>
+      <span class="slide-emoji">🎯</span>
+      <h2 class="slide-title">Topic Selection &<br>Scoping Disasters</h2>
+      <div class="quote-box">
+        "A system is never finished being designed." — Well, neither is your scope. It grows. Like mold.
+        <div class="attribution">— Niklaus Wirth, paraphrased by every PM ever</div>
+      </div>
+      <div class="blunders-grid">
+        <div class="blunder-card">
+          <span class="blunder-icon">🌊</span>
+          <h3>Scope Creep Tsunami</h3>
+          <p>Stakeholder says "just one small thing" 47 times. The project is now an AI-powered, blockchain-enabled social media platform. You started building a calculator.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">🦄</span>
+          <h3>The Unicorn Project</h3>
+          <p>"Let's build something like Google, but better, in 3 months, with 2 devs and a budget of ₹50,000." Sir, this is a Wendy's.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">📝</span>
+          <h3>Fuzzy Problem Statement</h3>
+          <p>"Build something cool for managing things." — Actual brief received. By an actual team. Who delivered something. Nobody asked for.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: REQUIREMENTS -->
+  <div class="slide slide-3" data-slide="3">
+    <div class="slide-inner">
+      <div class="slide-number">03</div>
+      <span class="category-pill pill-blue">Blunder #2</span>
+      <span class="slide-emoji">📋</span>
+      <h2 class="slide-title">Requirement<br>Mismanagement</h2>
+      <div class="quote-box">
+        "The hardest part of design is keeping features out."
+        <div class="attribution">— Donald Norman (they never listen anyway)</div>
+      </div>
+      <div class="two-col">
+        <div>
+          <p style="font-family:'DM Mono',monospace; font-size:0.78rem; color:#888; margin-bottom:10px;">Classic hall of shame:</p>
+          <ul class="list-items">
+            <li><span class="li-icon">💬</span> "The client will tell us requirements as we go." (Spoiler: they won't.)</li>
+            <li><span class="li-icon">📧</span> Requirements living only in a 200-reply email chain, CC'ing the CEO's dog.</li>
+            <li><span class="li-icon">🧠</span> "It's all in Shashank's head." Shashank has resigned.</li>
+            <li><span class="li-icon">🔄</span> Requirements doc last updated before the pandemic. The first one.</li>
+            <li><span class="li-icon">🤯</span> Non-functional requirements? "Just make it fast and not ugly."</li>
+          </ul>
+        </div>
+        <div style="background:#0f0f0f; border:1px solid #222; padding:20px;">
+          <p style="font-family:'DM Mono',monospace;font-size:10px;color:#555;letter-spacing:0.1em;margin-bottom:12px;">REQUIREMENT STATUS BOARD</p>
+          <div style="margin-bottom:10px;">
+            <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:4px;">Documented</div>
+            <div style="height:8px;background:#1e1e1e;border-radius:2px;overflow:hidden;">
+              <div style="height:100%;width:15%;background:var(--accent3);"></div>
+            </div>
+            <span style="font-size:10px;color:#555;font-family:'DM Mono',monospace;">15%</span>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:4px;">Understood</div>
+            <div style="height:8px;background:#1e1e1e;border-radius:2px;overflow:hidden;">
+              <div style="height:100%;width:8%;background:var(--accent2);"></div>
+            </div>
+            <span style="font-size:10px;color:#555;font-family:'DM Mono',monospace;">8%</span>
+          </div>
+          <div>
+            <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:4px;">Agreed upon</div>
+            <div style="height:8px;background:#1e1e1e;border-radius:2px;overflow:hidden;">
+              <div style="height:100%;width:3%;background:var(--accent1);"></div>
+            </div>
+            <span style="font-size:10px;color:#555;font-family:'DM Mono',monospace;">3% 😭</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: TECHNOLOGY SELECTION -->
+  <div class="slide slide-4" data-slide="4">
+    <div class="slide-inner">
+      <div class="slide-number">04</div>
+      <span class="category-pill pill-yellow">Blunder #3</span>
+      <span class="slide-emoji">⚙️</span>
+      <h2 class="slide-title">Technology Stack<br>Roulette</h2>
+      <div class="quote-box">
+        "There are two major products that came out of Berkeley: LSD and UNIX. We don't believe this to be a coincidence."
+        <div class="attribution">— Jeremy S. Anderson (on tech choices made at 2am)</div>
+      </div>
+      <div class="blunders-grid">
+        <div class="blunder-card">
+          <span class="blunder-icon">🆕</span>
+          <h3>The Shiny Object</h3>
+          <p>Picking a JS framework released last Thursday. "It has 47 GitHub stars and a really cool logo." It will be abandoned by Tuesday.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">🦕</span>
+          <h3>Legacy Loyalty</h3>
+          <p>Using COBOL because "it works." Yes. So does a horse. Doesn't mean you should take one to a Formula 1 race.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">🍕</span>
+          <h3>Chef's Stack</h3>
+          <p>Choosing tech based on what your lead dev learned at a weekend hackathon. Your enterprise banking app is now written in Brainshot.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">🔀</span>
+          <h3>Mixed Metaphors</h3>
+          <p>5 microservices in 5 different languages. Python, Go, Rust, PHP, and one guy doing everything in Excel macros. DevOps has left the building.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: PLATFORM & LANGUAGE -->
+  <div class="slide slide-5" data-slide="5">
+    <div class="slide-inner">
+      <div class="slide-number">05</div>
+      <span class="category-pill pill-green">Blunder #4</span>
+      <span class="slide-emoji">🌐</span>
+      <h2 class="slide-title">Platform & Language<br>Selection Sins</h2>
+      <div class="quote-box">
+        "Any application that can be written in JavaScript, will eventually be written in JavaScript."
+        <div class="attribution">— Atwood's Law (said with the energy of a warning, not a promise)</div>
+      </div>
+      <div class="two-col">
+        <ul class="list-items">
+          <li><span class="li-icon">📱</span> "Let's go mobile-first!" — Client uses a 2009 Nokia. On a fishing boat.</li>
+          <li><span class="li-icon">☁️</span> Choosing cloud vendor based on which free mug they gave at a conference.</li>
+          <li><span class="li-icon">🪟</span> Building for Windows only. Client is a Linux shop. Nobody asked.</li>
+          <li><span class="li-icon">🤷</span> "We'll support IE11." — The year is 2025. You have chosen suffering.</li>
+          <li><span class="li-icon">🏗️</span> Microservices for an app with 3 users. You are not Netflix. Stop it.</li>
+        </ul>
+        <div>
+          <p style="font-family:'DM Mono',monospace;font-size:10px;color:#555;letter-spacing:0.1em;margin-bottom:14px;">LANGUAGES CHOSEN FOR WRONG REASONS:</p>
+          <div class="tag-row">
+            <span class="tag-item bad">Java "because enterprise"</span>
+            <span class="tag-item bad">PHP "it's free"</span>
+            <span class="tag-item bad">Rust "we're brave"</span>
+            <span class="tag-item bad">Python "AI vibes"</span>
+            <span class="tag-item bad">Assembly "my cousin knows it"</span>
+            <span class="tag-item bad">Ruby "it's poetic"</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: FRONTEND UI -->
+  <div class="slide slide-6" data-slide="6">
+    <div class="slide-inner">
+      <div class="slide-number">06</div>
+      <span class="category-pill pill-red">Blunder #5</span>
+      <span class="slide-emoji">🎨</span>
+      <h2 class="slide-title">Frontend UI Design<br>Catastrophes</h2>
+      <div class="quote-box">
+        "A user interface is like a joke. If you have to explain it, it's not that good."
+        <div class="attribution">— Martin LeBlanc (your users are not laughing)</div>
+      </div>
+      <div class="blunders-grid">
+        <div class="blunder-card">
+          <span class="blunder-icon">🌈</span>
+          <h3>Rainbow Vomit UI</h3>
+          <p>Every button is a different colour. 14 fonts. 3 nav bars. The CEO's nephew designed it in PowerPoint. It's now in production.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">🖱️</span>
+          <h3>Click Odyssey</h3>
+          <p>7 clicks to do a basic task. UX research was skipped. "Our users are smart." They have switched to your competitor.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">📲</span>
+          <h3>Responsive? What's That?</h3>
+          <p>Looks pixel-perfect on your 4K monitor. On mobile it's like a Picasso, but less intentional and more lawsuit-able.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">♿</span>
+          <h3>Accessibility Afterthought</h3>
+          <p>"We'll add accessibility later." Fun fact: later = never. Also you're now in violation of 3 regulations. Congrats!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: BACKEND & DB -->
+  <div class="slide slide-7" data-slide="7">
+    <div class="slide-inner">
+      <div class="slide-number">07</div>
+      <span class="category-pill pill-yellow">Blunder #6</span>
+      <span class="slide-emoji">🗄️</span>
+      <h2 class="slide-title">Backend & Database<br>Selection Fiascos</h2>
+      <div class="quote-box">
+        "Data is the new oil." — So naturally, we store it in a leaky barrel with no indexes, no backups, and the password 'admin123'.
+        <div class="attribution">— Every startup ever, circa always</div>
+      </div>
+      <div class="two-col">
+        <ul class="list-items">
+          <li><span class="li-icon">🍃</span> Using MongoDB for everything because "NoSQL is the future." Your financial transactions are now unstructured vibes.</li>
+          <li><span class="li-icon">📊</span> Storing user sessions in a spreadsheet. On Dropbox. Shared.</li>
+          <li><span class="li-icon">🔑</span> No schema design. Just "we'll figure out the structure later." The data is now archaeological.</li>
+          <li><span class="li-icon">🚫</span> No indexes. Query takes 4 minutes. "Users need to learn patience."</li>
+          <li><span class="li-icon">💾</span> Backups are for cowards. Until production DB gets deleted at 3pm on a Friday.</li>
+          <li><span class="li-icon">🔒</span> Storing passwords in plain text because "our users trust us." Past tense.</li>
+        </ul>
+        <div style="background:#0a0a0a;border:1px solid #1e1e1e;padding:18px;">
+          <p style="font-family:'DM Mono',monospace;font-size:10px;color:#444;margin-bottom:14px;">ACTUAL COLUMN NAMES FOUND IN PRODUCTION:</p>
+          <div class="tag-row">
+            <span class="tag-item bad">data2_final</span>
+            <span class="tag-item bad">temp_fix</span>
+            <span class="tag-item bad">IDK_what_this_is</span>
+            <span class="tag-item bad">DONT_DELETE</span>
+            <span class="tag-item bad">old_old_backup</span>
+            <span class="tag-item bad">asdf</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: TEAM MANAGEMENT -->
+  <div class="slide slide-8" data-slide="8">
+    <div class="slide-inner">
+      <div class="slide-number">08</div>
+      <span class="category-pill pill-blue">Blunder #7</span>
+      <span class="slide-emoji">👥</span>
+      <h2 class="slide-title">Team Management<br>Train Wrecks</h2>
+      <div class="quote-box">
+        "Adding manpower to a late software project makes it later."
+        <div class="attribution">— Fred Brooks, The Mythical Man-Month (1975, still ignored in 2025)</div>
+      </div>
+      <div class="blunders-grid">
+        <div class="blunder-card">
+          <span class="blunder-icon">🦸</span>
+          <h3>The 10x Myth</h3>
+          <p>One dev who writes code no one else can read. He's called irreplaceable. He's called a hero. He's called a liability after he quits.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">🪑</span>
+          <h3>Meeting for Sport</h3>
+          <p>9am standup. 11am sync. 2pm alignment. 4pm retrospective. When does the work happen? It doesn't. That's retrospect fodder.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">🌍</span>
+          <h3>Timezone Roulette</h3>
+          <p>Team across 6 timezones. "We'll overlap for 20 minutes." The bug that needs fixing is in the 20-minute slot. Nobody is online.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">🎓</span>
+          <h3>Intern Architecture</h3>
+          <p>Letting the newest hire design the database schema alone. They're eager. They're brilliant. They're going to cost you 8 months.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: PROCESS & DELIVERY -->
+  <div class="slide slide-9" data-slide="9">
+    <div class="slide-inner">
+      <div class="slide-number">09</div>
+      <span class="category-pill pill-green">Blunder #8–10</span>
+      <span class="slide-emoji">🚀</span>
+      <h2 class="slide-title">Process, Testing &<br>Delivery Disasters</h2>
+      <div class="quote-box">
+        "It works on my machine." — Let's ship your machine then.
+        <div class="attribution">— Anonymous Dev, every code review ever held</div>
+      </div>
+      <div class="blunders-grid">
+        <div class="blunder-card">
+          <span class="blunder-icon">🧪</span>
+          <h3>Testing is Optional</h3>
+          <p>"QA slows us down." So does a production outage at midnight on New Year's Eve. Just saying.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">🚂</span>
+          <h3>Big Bang Launch</h3>
+          <p>12 months of silent development. Then deploy everything at once. What could go wrong? Everything. Everything goes wrong.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">📅</span>
+          <h3>The Eternal Deadline</h3>
+          <p>"We'll be done by Q2." Which Q2? This year? Next year? Q2 of which planet's orbital cycle? Nobody specifies.</p>
+        </div>
+        <div class="blunder-card">
+          <span class="blunder-icon">📖</span>
+          <h3>Documentation? LOL</h3>
+          <p>No README. No comments. No wiki. Just vibes and the institutional memory of one person who just got a better offer.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: OUTRO -->
+  <div class="slide slide-10" data-slide="10">
+    <div class="slide-inner" style="text-align:center;">
+      <div class="slide-number" style="left:50%;transform:translateX(-50%);right:auto;opacity:0.03;font-size:20vw;top:-60px;">10</div>
+      <span class="big-emoji">🔥</span>
+      <h2>Survive the<br><span>Chaos</span></h2>
+      <p class="closing-sub">
+        "The best code is no code at all." — Jeff Atwood<br><br>
+        Now that you've seen every way to fail spectacularly — go forth, document your requirements, respect your scope, choose boring technology, write tests, and for the love of all things holy: <strong style="color:var(--accent2)">back up your database.</strong>
+      </p>
+      <div class="survival-pills">
+        <span class="survival-pill">✅ Define scope early</span>
+        <span class="survival-pill">📋 Write requirements down</span>
+        <span class="survival-pill">🛠 Choose boring tech</span>
+        <span class="survival-pill">🎨 Test your UI on real users</span>
+        <span class="survival-pill">🗄 Index your DB</span>
+        <span class="survival-pill">💾 Backup everything</span>
+        <span class="survival-pill">🧪 QA is not optional</span>
+        <span class="survival-pill">📝 Write docs before you forget</span>
+        <span class="survival-pill">😴 Let devs sleep</span>
+      </div>
+      <div class="quote-box" style="max-width:520px;margin:24px auto 0;">
+        "The first 90% of the code accounts for the first 90% of development time. The remaining 10% of the code accounts for the other 90%."
+        <div class="attribution">— Tom Cargill's Ninety-Ninety Rule (it's not a joke, it's a prophecy)</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<div class="nav">
+  <button id="prevBtn" onclick="navigate(-1)">← PREV</button>
+  <button id="nextBtn" onclick="navigate(1)">NEXT →</button>
+</div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+
+  // Slides
+  const slides = document.querySelectorAll('.slide');
+  const progress = document.getElementById('progress');
+  const counter = document.getElementById('counter');
+  let current = 0;
+  let isAnimating = false;
+
+  function updateUI() {
+    const pct = ((current + 1) / slides.length) * 100;
+    progress.style.width = pct + '%';
+    counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === slides.length - 1;
+  }
+
+  function navigate(dir) {
+    if (isAnimating) return;
+    const next = current + dir;
+    if (next < 0 || next >= slides.length) return;
+    isAnimating = true;
+
+    slides[current].classList.add('exit');
+    slides[current].classList.remove('active');
+    slides[next].classList.add('active');
+    current = next;
+    updateUI();
+
+    setTimeout(() => {
+      document.querySelectorAll('.slide.exit').forEach(s => s.classList.remove('exit'));
+      isAnimating = false;
+    }, 550);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+  });
+
+  // Swipe support
+  let startX = 0;
+  document.addEventListener('touchstart', e => startX = e.touches[0].clientX);
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 50) navigate(dx < 0 ? 1 : -1);
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
